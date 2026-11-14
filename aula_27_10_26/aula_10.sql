@@ -1,17 +1,17 @@
--- Crie o database aula10
+CREATE DATABASE aula10;
+ 
+USE aula10;
+ 
+CREATE TABLE tb_livros (
+    id INT PRIMARY KEY,
+    titulo VARCHAR(100) NOT NULL,
+    autor VARCHAR(100) NOT NULL,
+    ano_publicacao INT,
+    disponivel BOOLEAN DEFAULT true
+);
+  
 
---Use o database aula10
-
---Criar tabela tb_livros com os seguintes atributos: 
---     id INT PRIMARY KEY,              -- Identificador único do livro
---     titulo VARCHAR(100) NOT NULL,    -- Título do livro
---     autor VARCHAR(100) NOT NULL,     -- Autor do livro
---     ano_publicacao INT,              -- Ano de publicação do livro
---     disponivel BOOLEAN DEFAULT true  -- Indica se o livro está disponível para empréstimo
-
-
--- Insira os dados na tb_livros
-INSERT INTO tb_livros (id, titulo, autor, ano_publicacao, disponivel) 
+ INSERT INTO tb_livros (id, titulo, autor, ano_publicacao, disponivel) 
 VALUES
     (1, 'Dom Casmurro', 'Machado de Assis', 1899, true),
     (2, 'Memórias Póstumas de Brás Cubas', 'Machado de Assis', 1881, true),
@@ -84,3 +84,150 @@ VALUES
     (69, 'A Insustentável Leveza do Ser', 'Milan Kundera', 1980, true),
     (70, 'O Livro do Desassossego', 'Fernando Pessoa', 1980, false),
     (71, 'O Cortiço', 'Aluísio Azevedo', 1890, false);
+
+SET SQL_SAFE_UPDATES = 0;
+ 
+
+-- 01
+UPDATE tb_livros
+SET titulo = 'Dom Casmurro - Edição Comentada'
+WHERE id = 1;
+ 
+-- 02
+UPDATE tb_livros
+SET autor = 'Machado Assis'
+WHERE autor = 'Machado de Assis';
+ 
+-- 03
+UPDATE tb_livros
+SET autor = 'Machado de Assis'
+WHERE autor = 'Machado Assis';
+ 
+-- 04
+UPDATE tb_livros
+SET ano_publicacao = 1891
+WHERE titulo = 'O Cortiço';
+ 
+-- 05
+UPDATE tb_livros
+SET disponivel = false
+WHERE titulo = 'Iracema';
+ 
+-- 06
+UPDATE tb_livros
+SET titulo = 'Odisseia'
+WHERE titulo = 'Odisséia';
+ 
+-- Nivel 2
+-- 07
+UPDATE tb_livros
+SET disponivel = true
+WHERE autor = 'George Orwell';
+ 
+-- 08
+UPDATE tb_livros
+SET ano_publicacao = 2000
+WHERE autor = 'J.K. Rowling';
+ 
+-- 09
+UPDATE tb_livros
+SET disponivel = false
+WHERE ano_publicacao < 1900;
+ 
+-- 10
+UPDATE tb_livros
+SET disponivel = false
+WHERE autor = 'J.R.R. Tolkien';
+ 
+-- 11
+UPDATE tb_livros
+SET titulo = 'A Hora da Estrela - Edição Definitiva'
+WHERE titulo = 'A Hora da Estrela';
+ 
+-- Nivel 3
+-- 12
+UPDATE tb_livros
+SET disponivel = true
+WHERE titulo LIKE '%Harry Potter%';
+ 
+-- 13
+UPDATE tb_livros
+SET titulo = CONCAT(titulo, ' - Volume Único')
+WHERE autor = 'Victor Hugo';
+ 
+-- 14
+UPDATE tb_livros
+SET titulo = CONCAT('[Kafka] ', titulo)
+WHERE autor = 'Franz Kafka';
+ 
+-- 15
+UPDATE tb_livros
+SET disponivel = false
+WHERE ano_publicacao BETWEEN 1940 AND 1980;
+ 
+-- 16
+UPDATE tb_livros
+SET autor = UPPER(autor)
+WHERE autor = 'H.G. Wells';
+ 
+ 
+-- 17
+SELECT autor, COUNT(*) AS qtd_livros
+FROM tb_livros
+GROUP BY autor;
+ 
+-- 18
+SELECT autor, COUNT(*) AS qtd_livros
+FROM tb_livros
+GROUP BY autor
+HAVING COUNT(*) > 2;
+ 
+-- 19
+SELECT AVG(ano_publicacao) AS media_ano
+FROM tb_livros
+WHERE disponivel = true;
+ 
+-- 20
+SELECT titulo, ano_publicacao
+FROM tb_livros
+WHERE ano_publicacao < (SELECT AVG(ano_publicacao) FROM tb_livros);
+ 
+-- 21
+SELECT autor, AVG(ano_publicacao) AS media_ano
+FROM tb_livros
+GROUP BY autor
+ORDER BY media_ano DESC;
+ 
+-- 22 (palavra 'e' isolada, com espacos ao redor)
+SELECT titulo
+FROM tb_livros
+WHERE titulo LIKE '% e %'
+ORDER BY titulo ASC;
+ 
+-- 23
+SELECT disponivel, COUNT(*) AS qtd_livros
+FROM tb_livros
+GROUP BY disponivel;
+ 
+-- 24 
+SELECT CEILING(ano_publicacao / 100) AS seculo, COUNT(*) AS qtd_livros
+FROM tb_livros
+GROUP BY CEILING(ano_publicacao / 100)
+ORDER BY seculo;
+ 
+-- 25
+SELECT titulo, ano_publicacao
+FROM tb_livros
+WHERE ano_publicacao IN (
+    SELECT ano_publicacao
+    FROM tb_livros
+    GROUP BY ano_publicacao
+    HAVING COUNT(*) > 1
+)
+ORDER BY ano_publicacao;
+ 
+-- 26 
+SELECT autor
+FROM tb_livros
+GROUP BY autor
+HAVING MAX(disponivel) = 0;
